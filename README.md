@@ -33,7 +33,11 @@ Los datos del titular quedan ocultos hasta escribir su código de autorización,
 
 ## Relación con el Portal Institucional
 
-Reconoce las credenciales y carnés iniciales de ese prototipo y usa la misma ruta, `#/verificar/<código>`. Los certificados que se generen durante una demostración del portal no aparecen aquí, porque cada prototipo tiene sus propios datos. El portal usa una fecha fija (15 de octubre de 2026) y el verificador usa la fecha real, así que los carnés que vencieron el 18 de diciembre salen vencidos aquí.
+- **Documentos y carnés iniciales del portal:** están en el registro de este sitio y se validan por código o QR.
+- **Documentos que se generan durante una demostración:** su QR lleva el código y un sello (`#/verificar/<código>/<sello>`), y se validan desde cualquier dispositivo. Si se cambia el código, la fecha o el tipo, el resultado es «El contenido fue alterado». Escribiendo solo el código se reconocen únicamente en el navegador donde se generaron.
+- **Datos del titular:** el código de autorización aparece en el portal, dentro de cada credencial.
+
+El sello es una simulación: su clave es visible en el sitio, y un documento validado solo por su sello no puede aparecer como revocado. `js/sello.js` es idéntico en los dos prototipos.
 
 ## Estructura
 
@@ -45,6 +49,7 @@ data/registros.js         cadena de registros (generado)
 herramientas/sellar.js    vuelve a generar la cadena: node herramientas/sellar.js
 js/api.js                 capa de datos: aquí se conectaría el servicio real
 js/huella.js              SHA-256 y sellos
+js/sello.js               sello de los documentos del portal (idéntico en el portal)
 js/textos.js              textos en español e inglés
 js/qr.js                  generador de códigos QR
 js/lector.js              lectura con cámara o imagen

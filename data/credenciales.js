@@ -32,10 +32,10 @@ const DATOS = {
     { codigo: 'UC-MIC-2026-0115', persona: 'profesor', tipo: 'Microcredencial', nombre: 'Metodología Campo de Aprendizaje', campo: 'CAI', emitida: '2026-05-08', vence: '2029-05-08', rea: 'Diseña experiencias con las nueve fases de la MCA.', autorizacion: '115498' },
     { codigo: 'UC-INS-2025-0033', persona: 'profesor', tipo: 'Insignia', nombre: 'IA responsable en el aula', campo: 'CAI', emitida: '2025-10-02', vence: '', rea: 'Integra IA con criterios éticos y control humano.', autorizacion: '330271' },
     { codigo: 'UC-CER-2025-0500', persona: 'administrativo', tipo: 'Certificado', nombre: 'Certificado laboral', campo: '', emitida: '2025-02-10', vence: '', rea: '', autorizacion: '500629', revocada: '2025-07-01' },
-    { codigo: 'UC-CAR-0187', persona: 'estudiante', tipo: 'Carné digital', nombre: 'Estudiante', campo: '', emitida: '2026-07-15', vence: '2026-12-18', rea: '', autorizacion: '187035' },
-    { codigo: 'UC-CAR-0042', persona: 'profesor', tipo: 'Carné digital', nombre: 'Profesor', campo: '', emitida: '2026-07-15', vence: '2026-12-18', rea: '', autorizacion: '420196' },
+    { codigo: 'UC-CAR-0187', persona: 'estudiante', tipo: 'Carné digital', nombre: 'Estudiante', campo: '', emitida: '2026-07-15', vence: '2027-07-15', rea: '', autorizacion: '187035' },
+    { codigo: 'UC-CAR-0042', persona: 'profesor', tipo: 'Carné digital', nombre: 'Profesor', campo: '', emitida: '2026-07-15', vence: '2027-07-15', rea: '', autorizacion: '420196' },
     { codigo: 'UC-CAR-0311', persona: 'exalumno', tipo: 'Carné digital', nombre: 'Exalumno', campo: '', emitida: '2026-07-15', vence: '', rea: '', autorizacion: '311407' },
-    { codigo: 'UC-CAR-0108', persona: 'administrativo', tipo: 'Carné digital', nombre: 'Administrativo', campo: '', emitida: '2026-07-15', vence: '2026-12-18', rea: '', autorizacion: '108742' }
+    { codigo: 'UC-CAR-0108', persona: 'administrativo', tipo: 'Carné digital', nombre: 'Administrativo', campo: '', emitida: '2026-07-15', vence: '2027-07-15', rea: '', autorizacion: '108742' }
   ],
 
   /* Se muestran en la página de ejemplos */

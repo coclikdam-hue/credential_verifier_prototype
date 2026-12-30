@@ -61,7 +61,7 @@ function htmlResultado(r) {
   const otra = `<a class="enlace" href="#/">${T.otra}</a>`, contactar = `<button class="btn pri" data-acc="contactar">${T.contactar}</button>`;
   if (e === 'inexistente') return `${banda}<section class="tarjeta"><h2>${T.revisa}</h2><ul class="consejos"><li>${T.r1}</li><li>${T.r2}</li><li>${T.r3}</li></ul><div class="acciones"><a class="btn pri" href="#/">${T.otra}</a><button class="enlace" data-acc="contactar">${T.contactar}</button></div></section>`;
 
-  const checks = e === 'alterada' ? chequeo('bien', T.cRegistro) + chequeo('mal', T.cAlterada)
+  const checks = e === 'alterada' ? (r.porSello ? '' : chequeo('bien', T.cRegistro)) + chequeo('mal', T.cAlterada)
     : chequeo('bien', T.cEmitida) + chequeo('bien', T.cIntegra) + (e === 'revocada' ? chequeo('mal', T.cRevocada) : chequeo('bien', T.cNoRevocada)) + (e === 'vencida' ? chequeo('medio', T.cVencida) : e === 'rectificada' ? chequeo('medio', T.cReemplazada) : '');
   const nota = { revocada: T.sRevocada, vencida: T.sVencida, rectificada: T.sRectificada, alterada: T.sAlterada }[e];
   const dato = (a, b) => `<div><dt>${a}:</dt><dd>${b}</dd></div>`;
@@ -69,7 +69,7 @@ function htmlResultado(r) {
     <dl>${hay ? dato(T.tipo, T.tipos[r.tipo]) + dato(T.nombre, esc(r.nombre)) + dato(T.emitida, fecha(r.emitida)) + dato(T.hasta, r.vence ? fecha(r.vence) : T.sinVence) : dato(T.codigo, r.codigo)}</dl></div>
     <div class="checks"><h2>${T.comprobaciones}</h2><ul>${checks}</ul>${nota ? `<div class="nota"><b>${T.significa}</b><p>${nota}</p></div>` : ''}</div></div>
     ${hay ? `<div class="titular" id="titular" aria-live="polite">${htmlTitular()}</div>` : ''}
-    <details class="tecnico"><summary>${T.tecnico}</summary><dl><div><dt>${T.codigo}</dt><dd>${r.codigo}</dd></div>${r.huella ? `<div><dt>${T.huella}</dt><dd>${r.huella}</dd></div>` : ''}${r.registros.map(x => `<div><dt>${T.registro} ${x.n} · ${T.eventos[x.evento]} · ${fecha(x.fecha)}</dt><dd>${T.sello}: ${x.sello}</dd></div>`).join('')}</dl></details>
+    <details class="tecnico"><summary>${T.tecnico}</summary><dl><div><dt>${T.codigo}</dt><dd>${r.codigo}</dd></div>${r.huella ? `<div><dt>${T.huella}</dt><dd>${r.huella}</dd></div>` : ''}${r.porSello && r.huella ? `<div><dt>${T.origen}</dt><dd>${T.selloPortal}</dd></div>` : ''}${r.registros.map(x => `<div><dt>${T.registro} ${x.n} · ${T.eventos[x.evento]} · ${fecha(x.fecha)}</dt><dd>${T.sello}: ${x.sello}</dd></div>`).join('')}</dl></details>
     <div class="acciones">${e === 'vigente' || e === 'vencida' ? `<button class="btn pri" data-acc="descargar">${T.descargar}</button>` : e === 'rectificada' ? `<a class="btn pri" href="#/verificar/${r.reemplazo}">${T.verNueva}</a>` : contactar}${otra}</div></section>`;
 }
 function htmlTitular(modo) {
@@ -81,13 +81,13 @@ function cerrarVista() { vista = null; clearTimeout(reloj); }
 
 /* ---------- Navegación ---------- */
 async function navegar(foco = true) {
-  const mio = ++turno, [ruta = '', dato = ''] = location.hash.replace(/^#\/?/, '').split('/');
+  const mio = ++turno, [ruta = '', dato = '', sello = ''] = location.hash.replace(/^#\/?/, '').split('/');
   if (!(foco === false)) { cerrarVista(); resultado = null; if ($('#dialogo').open) $('#dialogo').close(); }
   if (ruta === 'verificar' && dato) {
     if (resultado) return pantallas.resultado(false);
-    let d = dato; try { d = decodeURIComponent(dato); } catch (_) { /* se usa tal cual */ }
+    let d = sello ? `${dato}/${sello}` : dato; try { d = decodeURIComponent(d); } catch (_) { /* se usa tal cual */ }
     const codigo = Api.extraerCodigo(d) || d.slice(0, 40);
-    montar('ficha', `<section class="banda espera" role="status"><span class="giro"></span><div><h1>${T.cargando}</h1><p>${esc(codigo)}</p></div></section>`, true);
+    montar('ficha', `<section class="banda espera" role="status"><span class="giro"></span><div><h1>${T.cargando}</h1><p>${esc(codigo.split('/')[0])}</p></div></section>`, true);
     try { const r = await Api.verificar(codigo); if (mio !== turno) return; resultado = r; pantallas.resultado(true); }
     catch (_) { if (mio === turno) montar('ficha', `<section class="banda neutro"><span class="signo">${ico('ojo')}</span><div><h1>${T.error}</h1></div></section><div class="acciones"><button class="btn pri" data-acc="reintentar">${T.reintentar}</button></div>`, true); }
     return;
@@ -124,7 +124,7 @@ const acciones = {
   reintentar: () => navegar(),
   pedir() { $('#titular').innerHTML = htmlTitular('pedir'); $('#clave').focus(); },
   ocultar() { cerrarVista(); $('#titular').innerHTML = htmlTitular(); $('[data-acc=pedir]').focus(); },
-  descargar() { const r = resultado; Comprobante.descargar(r, enlace(r.codigo), T, fecha, `${fecha([r.hora.getFullYear(), r.hora.getMonth() + 1, r.hora.getDate()].join('-'))}, ${hora(r.hora)}`); aviso(T.descargado); },
+  descargar() { const r = resultado; Comprobante.descargar(r, enlace(r.ref), T, fecha, `${fecha([r.hora.getFullYear(), r.hora.getMonth() + 1, r.hora.getDate()].join('-'))}, ${hora(r.hora)}`); aviso(T.descargado); },
   contactar() {
     dialogo(T.cTitulo, `<form class="contacto" data-form="contactar"><p>${esc(T.cSobre(resultado.codigo))}</p><label>${T.cNombre}<input name="nombre" required autocomplete="name"></label><label>${T.cCorreo}<input name="correo" type="email" required autocomplete="email"></label><label>${T.cMensaje}<textarea name="mensaje" rows="4" required></textarea></label><small>${T.cDemo}</small><button class="btn pri">${T.cEnviar}</button></form>`);
   }
@@ -136,9 +136,9 @@ const formularios = {
     e.textContent = T.formato; f.codigo.setAttribute('aria-invalid', 'true'); f.codigo.focus();
   },
   async autorizar(f) {
-    const b = $('.btn', f), codigo = resultado.codigo; b.disabled = true;
+    const b = $('.btn', f), codigo = resultado.ref; b.disabled = true;
     const r = await Api.autorizar(codigo, f.clave.value.trim());
-    if (!f.isConnected || resultado?.codigo !== codigo) return;
+    if (!f.isConnected || resultado?.ref !== codigo) return;
     b.disabled = false;
     if (r.error) { $('.error', f).textContent = T[r.error]; f.clave.select(); return; }
     vista = r; $('#titular').innerHTML = htmlTitular(); $('[data-acc=ocultar]').focus();

@@ -10,6 +10,19 @@ const Api = (() => {
   const buscar = codigo => DATOS.credenciales.find(c => c.codigo === codigo);
   const intentos = {};
 
+  /* Documentos nuevos del Portal Institucional. Llegan con su sello en el QR o, si el portal se usó en este mismo navegador, se buscan por el código. */
+  const delPortal = codigo => {
+    try { const c = JSON.parse(localStorage.getItem('portal-ucundinamarca-v1')).e.credenciales.find(x => x.codigo === codigo); return c ? Sello.crear(c) : ''; }
+    catch (_) { return ''; }
+  };
+  /* Separa «código/sello». El registro propio tiene prioridad sobre lo que diga el enlace. */
+  const resolver = ref => {
+    const [codigo, enlazado = ''] = ref.split('/');
+    if (buscar(codigo)) return { codigo, ref: codigo, c: buscar(codigo) };
+    const sello = enlazado || delPortal(codigo);
+    return { codigo, sello, ref: sello ? `${codigo}/${sello}` : codigo, c: sello ? Sello.abrir(codigo, sello) : null };
+  };
+
   const cadenaIntacta = hasta => {
     let previo = '0'.repeat(64);
     for (const r of REGISTROS) {
@@ -21,17 +34,21 @@ const Api = (() => {
   };
 
   return {
-    /* Acepta el código, un enlace o el texto de un QR. Devuelve '' si no hay un código. */
+    /* Acepta el código, un enlace o el texto de un QR. Devuelve «código», «código/sello» o '' si no hay un código. */
     extraerCodigo(texto) {
       let t = String(texto); try { t = decodeURIComponent(t); } catch (_) { /* se usa tal cual */ }
       t = t.toUpperCase().replace(/[\u2010-\u2015]/g, '-').replace(/\s*-\s*/g, '-');
-      const m = t.match(/(?:^|[^A-Z0-9])(UC-CAR-\d{4}|UC-[A-Z]{3}-\d{4}-\d{4})(?![A-Z0-9])/);
-      return m ? m[1] : '';
+      const m = t.match(/(?:^|[^A-Z0-9])(UC-CAR-\d{4}|UC-[A-Z]{3}-\d{4}-\d{4})(?![A-Z0-9])(?:\/([A-Z0-9]{1,40}))?/);
+      return m ? m[1] + (m[2] ? '/' + m[2] : '') : '';
     },
 
     /* estado: vigente | vencida | revocada | rectificada | alterada | inexistente */
-    async verificar(codigo) {
-      const base = { codigo, hora: new Date() }, c = buscar(codigo), eventos = REGISTROS.filter(r => r.codigo === codigo);
+    async verificar(entrada) {
+      const { codigo, sello, ref, c } = resolver(entrada), base = { codigo, ref, hora: new Date() };
+      if (sello) return espera(!c ? { ...base, estado: 'alterada', registros: [], porSello: true } : {
+        ...base, estado: 'vigente', registros: [], porSello: true, huella: Sello.huella(c), emisor: DATOS.emisor, tipo: c.tipo, nombre: c.nombre, emitida: c.emitida, vence: c.vence, fechaEstado: '', reemplazo: ''
+      });
+      const eventos = REGISTROS.filter(r => r.codigo === codigo);
       const emision = eventos.find(r => r.evento === 'emision');
       if (!c || !emision) return espera({ ...base, estado: 'inexistente' });
       const integra = Huella.contenido(c, emision.semilla) === emision.huella && cadenaIntacta(eventos[eventos.length - 1].n);
@@ -46,10 +63,10 @@ const Api = (() => {
     },
 
     /* Vista completa con el código temporal que entrega el titular */
-    async autorizar(codigo, clave) {
-      const c = buscar(codigo);
+    async autorizar(entrada, clave) {
+      const { codigo, sello, c } = resolver(entrada), esperada = c && (sello ? Sello.autorizacion(c) : c.autorizacion);
       if ((intentos[codigo] || 0) >= 5) return espera({ error: 'bloqueado' });
-      if (!c || c.autorizacion !== clave) { intentos[codigo] = (intentos[codigo] || 0) + 1; return espera({ error: intentos[codigo] >= 5 ? 'bloqueado' : 'incorrecto' }); }
+      if (!c || esperada !== clave) { intentos[codigo] = (intentos[codigo] || 0) + 1; return espera({ error: intentos[codigo] >= 5 ? 'bloqueado' : 'incorrecto' }); }
       intentos[codigo] = 0;
       const p = DATOS.personas[c.persona];
       return espera({ titular: p.nombre, documento: p.documento, campo: c.campo, rea: c.rea, hasta: new Date(Date.now() + DATOS.minutosAutorizacion * 6e4) });
