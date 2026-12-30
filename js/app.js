@@ -27,7 +27,7 @@ const cabecera = () => `<header class="cabecera"><a class="marca" href="#/"><img
 function montar(clase, html, foco) {
   document.documentElement.lang = idioma; document.body.className = clase;
   $('#app').innerHTML = `<a class="saltar" href="#contenido" data-acc="saltar">${T.saltar}</a><div class="marco">${cabecera()}<main id="contenido" tabindex="-1">${html}</main></div>
-    <p class="demo">${T.demo} <a href="#/ejemplos">${T.probar}</a></p>`;
+    <p class="demo">${T.demo} <a href="#/ejemplos">${T.probar}</a> · <a href="${esc(Ecosistema.url('medit'))}">${T.ecosistema}</a></p>`;
   const h = $('h1'); document.title = `${clase === 'portada' ? '' : h.textContent + ' · '}${T.marca} · MEDIT`;
   if (foco) { scrollTo(0, 0); h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }

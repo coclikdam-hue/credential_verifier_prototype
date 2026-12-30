@@ -15,6 +15,14 @@ const Api = (() => {
     try { const c = JSON.parse(localStorage.getItem('portal-ucundinamarca-v1')).e.credenciales.find(x => x.codigo === codigo); return c ? Sello.crear(c) : ''; }
     catch (_) { return ''; }
   };
+  /* Revocada por la oficina de Registro desde el portal. Devuelve la fecha o ''. Solo se ve en el navegador donde se usó el portal. */
+  const revocadaEnPortal = codigo => {
+    try { const c = JSON.parse(localStorage.getItem('portal-ucundinamarca-v1')).e.credenciales.find(x => x.codigo === codigo); return c.estado === 'revocada' && c.revocada || ''; }
+    catch (_) { return ''; }
+  };
+  const NOMBRE = { vigente: 'vigente', vencida: 'vencida', revocada: 'revocada', rectificada: 'reemplazada', alterada: 'contenido alterado', inexistente: 'no encontrada' };
+  /* Cada consulta queda en la auditoría de MEDIT, sin datos de quien consulta ni del titular */
+  const auditar = r => { Ecosistema.registrar(`Verificación de ${r.codigo}: ${NOMBRE[r.estado]}`, 'Verificación', 'Consulta pública'); return r; };
   /* Separa «código/sello». El registro propio tiene prioridad sobre lo que diga el enlace. */
   const resolver = ref => {
     const [codigo, enlazado = ''] = ref.split('/');
@@ -43,10 +51,11 @@ const Api = (() => {
     },
 
     /* estado: vigente | vencida | revocada | rectificada | alterada | inexistente */
-    async verificar(entrada) {
-      const { codigo, sello, ref, c } = resolver(entrada), base = { codigo, ref, hora: new Date() };
+    async verificar(entrada) { return auditar(await this.consultar(entrada)); },
+    async consultar(entrada) {
+      const { codigo, sello, ref, c } = resolver(entrada), base = { codigo, ref, hora: new Date() }, revocada = revocadaEnPortal(codigo);
       if (sello) return espera(!c ? { ...base, estado: 'alterada', registros: [], porSello: true } : {
-        ...base, estado: 'vigente', registros: [], porSello: true, huella: Sello.huella(c), emisor: DATOS.emisor, tipo: c.tipo, nombre: c.nombre, emitida: c.emitida, vence: c.vence, fechaEstado: '', reemplazo: ''
+        ...base, estado: revocada ? 'revocada' : 'vigente', registros: [], porSello: true, huella: Sello.huella(c), emisor: DATOS.emisor, tipo: c.tipo, nombre: c.nombre, emitida: c.emitida, vence: c.vence, fechaEstado: revocada, reemplazo: ''
       });
       const eventos = REGISTROS.filter(r => r.codigo === codigo);
       const emision = eventos.find(r => r.evento === 'emision');
@@ -55,10 +64,10 @@ const Api = (() => {
       const registros = eventos.map(({ n, evento, fecha, sello }) => ({ n, evento, fecha, sello }));
       if (!integra) return espera({ ...base, estado: 'alterada', registros });
       const de = tipo => eventos.find(r => r.evento === tipo);
-      const estado = de('revocacion') ? 'revocada' : de('rectificacion') ? 'rectificada' : c.vence && c.vence < hoy() ? 'vencida' : 'vigente';
+      const estado = de('revocacion') || revocada ? 'revocada' : de('rectificacion') ? 'rectificada' : c.vence && c.vence < hoy() ? 'vencida' : 'vigente';
       return espera({
         ...base, estado, registros, huella: emision.huella, emisor: DATOS.emisor, tipo: c.tipo, nombre: c.nombre, emitida: c.emitida, vence: c.vence,
-        fechaEstado: (de('revocacion') || de('rectificacion') || {}).fecha || '', reemplazo: c.reemplazo || ''
+        fechaEstado: (de('revocacion') || de('rectificacion') || {}).fecha || revocada, reemplazo: c.reemplazo || ''
       });
     },
 

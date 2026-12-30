@@ -64,3 +64,14 @@ assets/                   imágenes y fuentes (OFL)
 - Hacer la comprobación en el servidor. Aquí los datos, incluidos los del titular, están en archivos del sitio y solo se ocultan en pantalla.
 - Usar códigos opacos en el QR, límite de consultas y sello de tiempo de una entidad acreditada.
 - Reemplazar `assets/img/escudo.svg`, que es una versión simplificada, por el escudo oficial.
+
+## Ecosistema MEDIT
+
+Este prototipo se conecta con los otros tres (Centro de Control, Portal Institucional, CMA 3.0 y Verificador) por medio de `js/ecosistema.js`, un archivo idéntico en los cuatro repositorios. Si cambias uno, copia los otros.
+
+Si el portal revoca una credencial, aquí aparece revocada en el mismo navegador. Cada verificación queda en la auditoría de MEDIT con el código y el resultado, sin datos de personas.
+
+- **Sigue funcionando solo.** Sin datos de los otros sitios, todos los módulos se consideran activos.
+- **Alcance.** Los sitios comparten datos en el mismo navegador. Lo que se cambia en un computador no se ve en otro dispositivo; en la versión real lo resuelve el API del ecosistema.
+- **Probarlo en el computador.** Deja las cuatro carpetas juntas, ejecuta `python -m http.server 8090` en la carpeta que las contiene y abre `http://localhost:8090/prototipo-medit/#ecosistema`.
+- **Volver atrás.** La etiqueta `punto-recuperacion-2026-12-30` guarda la versión anterior a la integración. Para recuperarla sin borrar el historial: `git restore --source=punto-recuperacion-2026-12-30 --staged --worktree .` y luego un commit.
