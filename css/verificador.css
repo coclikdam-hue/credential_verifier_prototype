@@ -1,0 +1,92 @@
+/* Verificador de credenciales MEDIT. Línea gráfica de los mockups Web y Mobile. */
+@font-face { font-family: Inter; src: url(../assets/fuentes/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+@font-face { font-family: "Plus Jakarta Sans"; src: url(../assets/fuentes/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap }
+:root {
+  color-scheme: light;
+  --azul: #1463f3; --azul-2: #0b4fd1; --tinta: #0b1f44; --gris: #55637c; --linea: #dbe3ef; --borde: #b9c5d8; --papel: #fff; --fondo: #f9fbfe;
+  --verde: #1b7f43; --verde-f: #e9f8ef; --verde-b: #58b98a; --rojo: #c42b2f; --rojo-f: #fff0ef; --rojo-b: #f0b7b5; --ambar: #a8620a; --ambar-f: #fff6e4; --ambar-b: #e7bf78;
+  --titulos: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; color: var(--tinta); font: 16px/1.5 Inter, system-ui, sans-serif; background: #f6f9fd url(../assets/img/trama.svg); -webkit-font-smoothing: antialiased }
+#app { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1280px; margin: 0 auto; padding: 42px 42px 14px; position: relative }
+body::before, body::after { content: ""; position: fixed; z-index: -1; width: 240px; height: 240px; background: url(../assets/img/roseta.svg) }
+body::before { top: -130px; left: -130px } body::after { right: -130px; bottom: -130px }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0 } ul { list-style: none }
+h1, h2 { font-family: var(--titulos); line-height: 1.2 } h1:focus, main:focus { outline: 0 } h2 { font-size: 18px; font-weight: 600 }
+a { color: inherit } button, input, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; border-radius: 8px }
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.saltar { position: absolute; left: -999px } .saltar:focus { left: 12px; top: 4px; z-index: 5; background: #fff; padding: 8px 14px }
+
+.marco { flex: 1; display: flex; flex-direction: column; background: var(--fondo); border: 1px solid #cdd8e8; border-radius: 12px; padding: 0 40px 24px }
+.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 90px }
+.marca { display: flex; align-items: center; gap: 22px; text-decoration: none; font-size: 18px; font-weight: 500; line-height: 1.3 }
+.marca img { width: 136px; height: auto } .marca span { border-left: 1px solid var(--borde); padding-left: 20px }
+.cabecera nav { display: flex; align-items: center; gap: 14px; font-weight: 500 }
+.cabecera nav a { text-decoration: none; padding: 10px } .cabecera nav a:hover { text-decoration: underline }
+.idioma { min-width: 48px; min-height: 44px; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 500; position: relative }
+.idioma::before { content: ""; position: absolute; inset: 6px 0; border: 1px solid var(--linea); border-radius: 8px } .idioma:hover::before { border-color: var(--azul) }
+main { flex: 1; display: flex; flex-direction: column }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 18px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; font-weight: 500; text-decoration: none; text-align: center; cursor: pointer }
+.btn:hover { border-color: var(--azul) } .btn.pri { background: var(--azul); border-color: var(--azul); color: #fff } .btn.pri:hover { background: var(--azul-2) } .btn:disabled { opacity: .55; cursor: wait }
+.enlace { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #0b4397; font-weight: 500; text-decoration: none; cursor: pointer } .enlace:hover { text-decoration: underline }
+.error { color: var(--rojo); font-size: 14px } .error:empty { display: none }
+input, textarea { width: 100%; min-height: 46px; padding: 9px 14px; border: 1px solid var(--borde); border-radius: 8px; background: #fff } input::placeholder { color: #66748c; opacity: 1 } [aria-invalid] { border-color: var(--rojo) }
+
+/* Portada */
+.hero { text-align: center; margin: auto 0 0; padding-top: 32px } .hero h1 { font-size: clamp(31px, 4.200vw, 44px); font-weight: 700; letter-spacing: -.02em; max-width: 13em; margin: 0 auto; text-wrap: balance } .hero p { font-size: clamp(18px, 2vw, 21px); color: var(--gris); margin-top: 12px }
+.panel { width: 100%; max-width: 832px; margin: 36px auto 0; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; background: #fff; border: 1px solid var(--linea); border-radius: 14px; box-shadow: 0 2px 6px rgb(16 34 77 / .06) }
+.por-qr { display: flex; flex-direction: column; align-items: center; gap: 26px; padding-right: 40px; border-right: 1px solid var(--linea) } .por-qr .btn { width: 100% }
+.visor { width: 68px; height: 68px; display: grid; place-items: center; --c: var(--azul); --l: 20px; --g: 4px; border-radius: 9px; background: linear-gradient(var(--c) 0 0) 0 0/var(--l) var(--g), linear-gradient(var(--c) 0 0) 0 0/var(--g) var(--l), linear-gradient(var(--c) 0 0) 100% 0/var(--l) var(--g), linear-gradient(var(--c) 0 0) 100% 0/var(--g) var(--l), linear-gradient(var(--c) 0 0) 0 100%/var(--l) var(--g), linear-gradient(var(--c) 0 0) 0 100%/var(--g) var(--l), linear-gradient(var(--c) 0 0) 100% 100%/var(--l) var(--g), linear-gradient(var(--c) 0 0) 100% 100%/var(--g) var(--l); background-repeat: no-repeat } .visor .ico { width: 42px; height: 42px; stroke-width: 1.500 }
+.por-codigo { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding-left: 40px }
+.entrada { position: relative } .entrada .ico { position: absolute; left: 12px; top: 12px; width: 22px; height: 22px; color: var(--gris); pointer-events: none } .entrada input { padding-left: 42px }
+.garantias { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 36px; margin: 30px 0 auto } .garantias a { display: flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none } .garantias a:hover { color: var(--azul) }
+.emisoras { display: flex; align-items: center; justify-content: center; gap: 20px; border-top: 1px solid var(--linea); padding-top: 20px; margin-top: 30px; font-size: 14.500px } .emisora { display: flex; align-items: center; gap: 9px; line-height: 1.2 } .emisora b { font-weight: 600 }
+.demo { text-align: center; font-size: 14px; color: var(--gris); padding: 6px; margin: 10px auto 0; background: #f6f9fd; border-radius: 8px } .demo a { color: #0b4397; font-weight: 500; display: inline-block; padding: 6px 2px }
+
+/* Resultado */
+.ficha .cabecera, .texto .cabecera { border-bottom: 1px solid var(--linea); background: #fff; margin: 0 -40px; padding: 0 40px; border-radius: 12px 12px 0 0 }
+.ficha main, .texto main { width: 100%; max-width: 860px; margin: 0 auto; padding-top: 32px }
+.banda { display: flex; align-items: center; gap: 18px; padding: 20px 24px; border: 1px solid var(--borde); border-radius: 10px; background: #fff } .banda h1 { font-size: 24px; font-weight: 700 } .banda p { color: #43506a; margin-top: 4px; overflow-wrap: anywhere }
+.banda.bien { background: var(--verde-f); border-color: var(--verde-b) } .banda.mal { background: var(--rojo-f); border-color: var(--rojo-b) } .banda.medio { background: var(--ambar-f); border-color: var(--ambar-b) }
+.signo { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--gris) } .signo .ico { width: 30px; height: 30px; stroke-width: 2 } .bien .signo { background: var(--verde) } .mal .signo { background: var(--rojo) } .medio .signo { background: var(--ambar) }
+.giro { width: 40px; height: 40px; flex: none; border: 4px solid var(--linea); border-top-color: var(--azul); border-radius: 50%; animation: giro .8s linear infinite } @keyframes giro { to { transform: rotate(1turn) } }
+.tarjeta { margin-top: 22px; padding: 24px; background: #fff; border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 1px 4px rgb(16 34 77 / .05) }
+.cuerpo { display: grid; grid-template-columns: 1.450fr 1fr; gap: 26px } .datos img { display: block; margin-bottom: 20px }
+dl > div { display: grid; grid-template-columns: 118px 1fr; gap: 8px; padding: 3px 0 } dt { color: var(--gris) } dd { font-weight: 500; overflow-wrap: anywhere }
+.checks { border-left: 1px solid var(--linea); padding-left: 26px } .checks ul { margin-top: 8px } .checks li { display: flex; align-items: center; gap: 10px; padding: 5px 0 } .checks li span { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--verde) } .checks li .ico { width: 15px; height: 15px; stroke-width: 2.600 } .checks li.mal span { background: var(--rojo) } .checks li.medio span { background: var(--ambar) }
+.nota { margin-top: 12px; padding: 12px 14px; background: #f5f8fc; border: 1px solid var(--linea); border-radius: 8px; font-size: 14.500px } .nota b { font-weight: 600 } .nota p { color: #43506a }
+.titular { display: flex; align-items: flex-start; gap: 14px; margin-top: 22px; padding: 14px 18px; border: 1px solid var(--linea); border-radius: 10px } .titular > div, .titular > form { flex: 1; min-width: 0 } .titular b, .titular label { font-weight: 600 } .titular p:not(.error) { color: var(--gris); font-size: 14.500px } .titular dl { margin-top: 8px } .titular dl > div { grid-template-columns: 180px 1fr } .titular > .ico { margin-top: 2px }
+.titular .fila { display: flex; gap: 10px; margin: 8px 0 4px; flex-wrap: wrap } #clave { width: 130px; letter-spacing: .15em }
+.tecnico { margin-top: 12px; font-size: 14.500px } .tecnico summary { cursor: pointer; display: inline-block; padding: 10px 4px; color: #0b4397; font-weight: 500 } .tecnico summary::before { content: "+"; display: inline-block; width: 18px } .tecnico[open] summary::before { content: "\2212" } .tecnico dl > div { display: block; padding: 8px 0; border-top: 1px solid var(--linea) } .tecnico dd { font: 13px/1.5 ui-monospace, Consolas, monospace }
+.acciones { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 16px } .consejos { list-style: disc; padding-left: 20px; margin-top: 10px } .consejos li { padding: 3px 0 }
+
+/* Ayuda y ejemplos */
+.texto h1 { font-size: 30px } .bajada { color: var(--gris); margin: 6px 0 22px }
+.faq { background: #fff; border: 1px solid var(--linea); border-radius: 12px } .faq details + details { border-top: 1px solid var(--linea) } .faq summary { padding: 15px 20px; font-weight: 600; cursor: pointer } .faq p { padding: 0 20px 18px; color: #43506a }
+.ejemplos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px } .ejemplos li { display: flex; align-items: center; gap: 14px; padding: 14px; background: #fff; border: 1px solid var(--linea); border-radius: 12px } .ejemplos .qr { width: 140px; flex: none } .ejemplos div { display: flex; flex-direction: column; align-items: flex-start; font-size: 14.500px } .ejemplos code { font-size: 13px } .ejemplos small, .ejemplos span { color: var(--gris) }
+
+/* Diálogo y avisos */
+dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 20px; border: 0; border-radius: 14px; color: inherit; box-shadow: 0 24px 60px -12px rgb(11 31 68 / .45) } dialog::backdrop { background: rgb(11 31 68 / .55) }
+.dlg-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px } .cerrar { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; margin: -6px -8px -6px 0 }
+.camara { position: relative; aspect-ratio: 1; background: #0b1f44; border-radius: 10px; overflow: hidden } .camara video { width: 100%; height: 100%; object-fit: cover } .mira { position: absolute; inset: 18%; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 999px rgb(11 31 68 / .35) }
+#qr-estado { margin: 12px 0; text-align: center } dialog > .btn { width: 100%; margin-top: 12px } dialog label.btn { position: relative; margin-top: 0 } dialog label.btn:focus-within { outline: 3px solid #7fb0ff } #qr-archivo { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.contacto { display: grid; gap: 14px } .contacto label { font-weight: 500 } .contacto input, .contacto textarea { display: block; margin-top: 5px; font-weight: 400 } .contacto small { color: var(--gris) }
+#aviso { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); padding: 12px 20px; border-radius: 10px; background: var(--tinta); color: #fff; opacity: 0; pointer-events: none; transition: .2s } #aviso.ver { opacity: 1; transform: translate(-50%, 0) }
+
+@media (max-width: 760px) {
+  #app { padding: 22px 16px 8px } .marco { padding: 0 18px 20px }
+  .cabecera { min-height: 74px; gap: 6px } .marca { gap: 10px; font-size: 13.500px } .marca img { width: 96px } .marca span { padding-left: 10px; max-width: 9em } .cabecera nav { gap: 2px; font-size: 15px } .idioma { min-width: 44px }
+  .hero { padding-top: 20px } .hero h1 { font-size: clamp(25px, 7.200vw, 40px) } .panel { grid-template-columns: 1fr; padding: 24px 16px; margin-top: 28px } .por-qr { padding: 0 0 24px; border: 0; border-bottom: 1px solid var(--linea) } .por-codigo { padding: 24px 0 0 }
+  .entrada input { padding-right: 4px } .entrada input::placeholder { font-size: 14px }
+  .garantias { gap: 4px 14px; margin-top: 20px; font-size: 14px } .garantias a { gap: 5px } .garantias .ico { width: 19px } .emisoras { gap: 12px; font-size: 13px }
+  .ficha #app, .texto #app { padding: 0 0 8px } .ficha .marco, .texto .marco { border: 0; border-radius: 0; background: #fff } .ficha .cabecera, .texto .cabecera { margin: 0 -18px; padding: 0 18px; border-radius: 0 } .ficha main, .texto main { padding-top: 16px }
+  .banda { padding: 16px; gap: 14px; align-items: flex-start } .banda h1 { font-size: 20px } .signo { width: 40px; height: 40px } .banda p { font-size: 15px }
+  .tarjeta { padding: 0; border: 0; box-shadow: none } .cuerpo { grid-template-columns: 1fr; gap: 20px } .checks { border: 0; padding: 0 } .titular { display: grid; grid-template-columns: 24px 1fr; gap: 0 10px; padding: 14px } .titular > .enlace { grid-column: 2; justify-self: start; padding: 0 } .titular dl > div { grid-template-columns: 1fr; gap: 0 }
+  .acciones { flex-direction: column; align-items: stretch; gap: 8px } .acciones .enlace { justify-content: center }
+}
+@media (max-width: 370px) { .ficha .cabecera, .texto .cabecera { margin: 0 -12px; padding: 0 12px } .ficha #app, .texto #app { padding: 0 0 8px } .marca img { width: 66px } .marca { font-size: 11.500px; gap: 7px } .marca span { padding-left: 7px } #app { padding: 14px 10px 6px } .marco { padding: 0 12px 16px } .entrada input { padding-left: 38px } .entrada input::placeholder { font-size: 12.500px } .garantias { gap: 4px 8px; font-size: 12.500px } .garantias .ico { width: 16px } .cabecera nav a { padding: 10px 4px } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 2s !important; transition: none !important } }

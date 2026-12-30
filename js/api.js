@@ -1,0 +1,62 @@
+/* Capa de datos. Las pantallas solo consultan por aquí.
+   Para conectar el servicio real se reemplaza cada función:
+     verificar  -> GET  /api/v1/verify/{codigo}
+     autorizar  -> POST /api/v1/verify/{codigo}/consent
+     contactar  -> POST /api/v1/verify/{codigo}/messages
+   En la versión real, los datos del titular nunca deben llegar al navegador sin autorización. */
+const Api = (() => {
+  const espera = v => new Promise(r => setTimeout(() => r(v), 350));
+  const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const buscar = codigo => DATOS.credenciales.find(c => c.codigo === codigo);
+  const intentos = {};
+
+  const cadenaIntacta = hasta => {
+    let previo = '0'.repeat(64);
+    for (const r of REGISTROS) {
+      if (r.previo !== previo || Huella.registro(r) !== r.sello) return false;
+      if (r.n === hasta) return true;
+      previo = r.sello;
+    }
+    return false;
+  };
+
+  return {
+    /* Acepta el código, un enlace o el texto de un QR. Devuelve '' si no hay un código. */
+    extraerCodigo(texto) {
+      let t = String(texto); try { t = decodeURIComponent(t); } catch (_) { /* se usa tal cual */ }
+      t = t.toUpperCase().replace(/[\u2010-\u2015]/g, '-').replace(/\s*-\s*/g, '-');
+      const m = t.match(/(?:^|[^A-Z0-9])(UC-CAR-\d{4}|UC-[A-Z]{3}-\d{4}-\d{4})(?![A-Z0-9])/);
+      return m ? m[1] : '';
+    },
+
+    /* estado: vigente | vencida | revocada | rectificada | alterada | inexistente */
+    async verificar(codigo) {
+      const base = { codigo, hora: new Date() }, c = buscar(codigo), eventos = REGISTROS.filter(r => r.codigo === codigo);
+      const emision = eventos.find(r => r.evento === 'emision');
+      if (!c || !emision) return espera({ ...base, estado: 'inexistente' });
+      const integra = Huella.contenido(c, emision.semilla) === emision.huella && cadenaIntacta(eventos[eventos.length - 1].n);
+      const registros = eventos.map(({ n, evento, fecha, sello }) => ({ n, evento, fecha, sello }));
+      if (!integra) return espera({ ...base, estado: 'alterada', registros });
+      const de = tipo => eventos.find(r => r.evento === tipo);
+      const estado = de('revocacion') ? 'revocada' : de('rectificacion') ? 'rectificada' : c.vence && c.vence < hoy() ? 'vencida' : 'vigente';
+      return espera({
+        ...base, estado, registros, huella: emision.huella, emisor: DATOS.emisor, tipo: c.tipo, nombre: c.nombre, emitida: c.emitida, vence: c.vence,
+        fechaEstado: (de('revocacion') || de('rectificacion') || {}).fecha || '', reemplazo: c.reemplazo || ''
+      });
+    },
+
+    /* Vista completa con el código temporal que entrega el titular */
+    async autorizar(codigo, clave) {
+      const c = buscar(codigo);
+      if ((intentos[codigo] || 0) >= 5) return espera({ error: 'bloqueado' });
+      if (!c || c.autorizacion !== clave) { intentos[codigo] = (intentos[codigo] || 0) + 1; return espera({ error: intentos[codigo] >= 5 ? 'bloqueado' : 'incorrecto' }); }
+      intentos[codigo] = 0;
+      const p = DATOS.personas[c.persona];
+      return espera({ titular: p.nombre, documento: p.documento, campo: c.campo, rea: c.rea, hasta: new Date(Date.now() + DATOS.minutosAutorizacion * 6e4) });
+    },
+
+    /* Simulado: el mensaje no sale del navegador */
+    contactar: () => espera({ caso: 'VER-' + String(Math.floor(1000 + Math.random() * 9000)) }),
+    ejemplos: () => DATOS.ejemplos.map(k => { const c = buscar(k); return { codigo: k, tipo: c.tipo, nombre: c.nombre, autorizacion: c.sellado ? '' : c.autorizacion }; })
+  };
+})();
